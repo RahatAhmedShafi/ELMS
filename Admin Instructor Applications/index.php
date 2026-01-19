@@ -1,0 +1,83 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+require_once '../config/db.php';
+require_once '../includes/auth_functions.php';
+
+// Check if user is logged in and is an admin
+if (!isLoggedIn() || $_SESSION['user_role'] !== 'admin') {
+    header("Location: ../login.php");
+    exit();
+}
+
+// Fetch applications
+$stmt = $pdo->query("SELECT ia.*, u.name as applicant_name FROM instructor_applications ia JOIN users u ON ia.user_id = u.id ORDER BY ia.created_at DESC");
+$applications = $stmt->fetchAll();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instructor Applications - EduHub Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">EduHub Admin</div>
+
+    <nav class="nav-list">
+      <div class="nav-item"><a href="../Admin Dashboard/index.php">Dashboard</a></div>
+      <div class="nav-item"><a href="../Admin Course mng/index.php">Courses</a></div>
+      <div class="nav-item"><a href="../Admin User mng/index.php">Users</a></div>
+      <div class="nav-item active"><a href="index.php">Instructors</a></div>
+      <div class="nav-item"><a href="../Admin Certificate Templates/index.php">Certificates</a></div>
+      <div class="nav-item"><a href="../Admin Course Categories/index.php">Categories</a></div>
+      <div class="nav-item logout"><a href="../logout.php">Logout</a></div>
+    </nav>
+
+    <div class="side-footer">
+      <button class="link-btn">Help and Support</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="page-header">
+      <h1 class="page-title">Instructor Applications</h1>
+      <p class="page-subtitle">Review and manage pending instructor applications.</p>
+    </header>
+
+    <section class="table-box">
+      <div class="table-header">
+        <div>Applicant</div>
+        <div>LinkedIn/Portfolio</div>
+        <div>Applied Date</div>
+        <div>Status</div>
+        <div>Actions</div>
+      </div>
+
+      <?php foreach ($applications as $app): ?>
+      <div class="table-row">
+        <div><?php echo htmlspecialchars($app['applicant_name']); ?></div>
+        <div class="link"><?php echo htmlspecialchars($app['linkedin_url'] ?? 'N/A'); ?></div>
+        <div><?php echo date('Y-m-d', strtotime($app['created_at'])); ?></div>
+        <div><span class="pill <?php echo $app['status'] == 'pending' ? 'pending' : ($app['status'] == 'approved' ? 'active' : 'inactive'); ?>"><?php echo ucfirst($app['status']); ?></span></div>
+        <div class="actions"><a href="#">View</a></div>
+      </div>
+      <?php endforeach; ?>
+
+      <?php if (empty($applications)): ?>
+          <div class="table-row" style="grid-column: 1 / -1; justify-content: center; padding: 40px;">
+              No applications found.
+          </div>
+      <?php endif; ?>
+    </section>
+  </main>
+</div>
+</body>
+</html>
