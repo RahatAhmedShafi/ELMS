@@ -49,8 +49,19 @@ $categories = $stmt->fetchAll();
   <main class="main">
     <header class="main-header">
       <h1 class="page-title">Course Categories</h1>
-      <button class="btn btn-light">Add Category</button>
+      <a href="add_category.php" class="btn btn-light" style="text-decoration: none; display: inline-block; padding: 10px 20px;">Add Category</a>
     </header>
+    
+    <?php if (isset($_GET['success'])): ?>
+        <div style="padding: 10px; background-color: #d1fae5; color: #065f46; border-radius: 4px; margin-bottom: 20px;">
+            <?php echo htmlspecialchars($_GET['success']); ?>
+        </div>
+    <?php endif; ?>
+    <?php if (isset($_GET['error'])): ?>
+        <div style="padding: 10px; background-color: #fee2e2; color: #991b1b; border-radius: 4px; margin-bottom: 20px;">
+            <?php echo htmlspecialchars($_GET['error']); ?>
+        </div>
+    <?php endif; ?>
 
     <section class="table-box">
       <div class="table-header">
@@ -63,7 +74,10 @@ $categories = $stmt->fetchAll();
       <div class="table-row">
         <div><?php echo htmlspecialchars($cat['name']); ?></div>
         <div><?php echo htmlspecialchars($cat['description'] ?? 'No description'); ?></div>
-        <div class="actions"><a href="#">Edit</a> | <a href="#">Delete</a></div>
+        <div class="actions">
+            <a href="edit_category.php?id=<?php echo $cat['id']; ?>" style="color: #6366f1; margin-right: 10px;">Edit</a>
+            <a href="delete_category.php?id=<?php echo $cat['id']; ?>" style="color: #ef4444;" onclick="return confirm('Are you sure you want to delete this category?');">Delete</a>
+        </div>
       </div>
       <?php endforeach; ?>
 

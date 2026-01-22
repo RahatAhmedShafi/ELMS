@@ -10,6 +10,9 @@ if (!isLoggedIn() || $_SESSION['user_role'] !== 'admin') {
     header("Location: ../login.php");
     exit();
 }
+// Fetch templates
+$stmt = $pdo->query("SELECT * FROM certificate_templates ORDER BY updated_at DESC");
+$templates = $stmt->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -45,8 +48,19 @@ if (!isLoggedIn() || $_SESSION['user_role'] !== 'admin') {
   <main class="main">
     <header class="main-header">
       <h1 class="page-title">Certificate Templates</h1>
-      <button class="btn btn-light">New Template</button>
+      <a href="add_template.php" class="btn btn-light" style="text-decoration: none; display: inline-block; padding: 10px 20px;">New Template</a>
     </header>
+
+    <?php if (isset($_GET['success'])): ?>
+        <div style="padding: 10px; background-color: #d1fae5; color: #065f46; border-radius: 4px; margin-bottom: 20px;">
+            <?php echo htmlspecialchars($_GET['success']); ?>
+        </div>
+    <?php endif; ?>
+    <?php if (isset($_GET['error'])): ?>
+        <div style="padding: 10px; background-color: #fee2e2; color: #991b1b; border-radius: 4px; margin-bottom: 20px;">
+            <?php echo htmlspecialchars($_GET['error']); ?>
+        </div>
+    <?php endif; ?>
 
     <section class="templates-section">
       <h2 class="section-title">Templates</h2>
@@ -59,19 +73,23 @@ if (!isLoggedIn() || $_SESSION['user_role'] !== 'admin') {
           <div>Actions</div>
         </div>
 
+        <?php foreach ($templates as $template): ?>
         <div class="table-row">
-          <div>Certificate of Completion</div>
-          <div><span class="pill active">Active</span></div>
-          <div>2026-01-19</div>
-          <div class="actions"><a href="#">Edit</a></div>
+          <div><?php echo htmlspecialchars($template['name']); ?></div>
+          <div><span class="pill <?php echo $template['status'] == 'active' ? 'active' : 'inactive'; ?>"><?php echo ucfirst($template['status']); ?></span></div>
+          <div><?php echo date('Y-m-d', strtotime($template['updated_at'])); ?></div>
+          <div class="actions">
+            <a href="edit_template.php?id=<?php echo $template['id']; ?>" style="color: #6366f1; margin-right: 10px;">Edit</a>
+            <a href="delete_template.php?id=<?php echo $template['id']; ?>" style="color: #ef4444;" onclick="return confirm('Are you sure you want to delete this template?');">Delete</a>
+          </div>
         </div>
+        <?php endforeach; ?>
 
-        <div class="table-row">
-          <div>Certificate of Achievement</div>
-          <div><span class="pill inactive">Inactive</span></div>
-          <div>2026-01-18</div>
-          <div class="actions"><a href="#">Edit</a></div>
-        </div>
+        <?php if (empty($templates)): ?>
+            <div class="table-row" style="grid-column: 1 / -1; justify-content: center; padding: 40px;">
+                No templates found.
+            </div>
+        <?php endif; ?>
       </div>
     </section>
   </main>

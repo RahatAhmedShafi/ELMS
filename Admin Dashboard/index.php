@@ -94,7 +94,7 @@ $latest_users = $stmt->fetchAll();
         <div class="email"><?php echo htmlspecialchars($user['email']); ?></div>
         <div><span class="pill"><?php echo ucfirst($user['role']); ?></span></div>
         <div><span class="pill <?php echo $user['status'] == 'active' ? 'light' : 'suspended'; ?>"><?php echo ucfirst($user['status']); ?></span></div>
-        <div><a href="#" class="link">Manage</a></div>
+        <div><a href="../Admin User mng/index.php" class="link">Manage</a></div>
       </div>
       <?php endforeach; ?>
     </div>

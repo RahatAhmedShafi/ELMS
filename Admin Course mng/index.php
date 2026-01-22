@@ -52,8 +52,19 @@ $courses = $stmt->fetchAll();
   <main class="main">
     <header class="main-header">
       <h1 class="page-title">Manage Courses</h1>
-      <button class="btn btn-light">New Course</button>
+      <button class="btn btn-light" onclick="alert('Please use an Instructor account to create new courses.')">New Course</button>
     </header>
+    
+    <?php if (isset($_GET['success'])): ?>
+        <div style="padding: 10px; background-color: #d1fae5; color: #065f46; border-radius: 4px; margin-bottom: 20px;">
+            <?php echo htmlspecialchars($_GET['success']); ?>
+        </div>
+    <?php endif; ?>
+    <?php if (isset($_GET['error'])): ?>
+        <div style="padding: 10px; background-color: #fee2e2; color: #991b1b; border-radius: 4px; margin-bottom: 20px;">
+            <?php echo htmlspecialchars($_GET['error']); ?>
+        </div>
+    <?php endif; ?>
 
     <!-- Table -->
     <section class="table-box">
@@ -71,7 +82,14 @@ $courses = $stmt->fetchAll();
         <div class="link"><?php echo htmlspecialchars($course['category_name'] ?? 'Uncategorized'); ?></div>
         <div class="link"><?php echo htmlspecialchars($course['instructor_name'] ?? 'Unknown'); ?></div>
         <div><span class="pill <?php echo $course['status'] == 'published' ? 'active' : 'inactive'; ?>"><?php echo ucfirst($course['status']); ?></span></div>
-        <div class="actions"><a href="#">Edit</a></div>
+        <div class="actions" style="display: flex; gap: 10px;">
+            <?php if ($course['status'] == 'published'): ?>
+                <a href="toggle_status.php?id=<?php echo $course['id']; ?>&status=draft" style="color: #f59e0b; font-weight: 500;">Unpublish</a>
+            <?php else: ?>
+                <a href="toggle_status.php?id=<?php echo $course['id']; ?>&status=published" style="color: #10b981; font-weight: 500;">Publish</a>
+            <?php endif; ?>
+            <a href="delete_course.php?id=<?php echo $course['id']; ?>" style="color: #ef4444; font-weight: 500;" onclick="return confirm('Are you sure you want to delete this course?');">Delete</a>
+        </div>
       </div>
       <?php endforeach; ?>
 

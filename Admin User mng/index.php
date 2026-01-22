@@ -52,6 +52,17 @@ $users = $stmt->fetchAll();
       <p class="page-subtitle">Total Users: <?php echo count($users); ?></p>
     </header>
 
+    <?php if (isset($_GET['success'])): ?>
+        <div style="padding: 10px; background-color: #d1fae5; color: #065f46; border-radius: 4px; margin-bottom: 20px;">
+            <?php echo htmlspecialchars($_GET['success']); ?>
+        </div>
+    <?php endif; ?>
+    <?php if (isset($_GET['error'])): ?>
+        <div style="padding: 10px; background-color: #fee2e2; color: #991b1b; border-radius: 4px; margin-bottom: 20px;">
+            <?php echo htmlspecialchars($_GET['error']); ?>
+        </div>
+    <?php endif; ?>
+
     <!-- Table -->
     <section class="table-box">
       <div class="table-header">
@@ -70,7 +81,14 @@ $users = $stmt->fetchAll();
         <div><span class="pill"><?php echo ucfirst($user['role']); ?></span></div>
         <div><span class="pill <?php echo $user['status'] == 'active' ? 'active' : ($user['status'] == 'pending' ? 'pending' : 'inactive'); ?>"><?php echo ucfirst($user['status']); ?></span></div>
         <div><?php echo date('Y-m-d', strtotime($user['created_at'])); ?></div>
-        <div class="actions"><a href="#">View</a></div>
+        <div class="actions" style="display: flex; gap: 10px;">
+            <?php if ($user['status'] == 'active'): ?>
+                <a href="toggle_status.php?id=<?php echo $user['id']; ?>&status=suspended" style="color: #f59e0b; font-weight: 500;">Suspend</a>
+            <?php else: ?>
+                <a href="toggle_status.php?id=<?php echo $user['id']; ?>&status=active" style="color: #10b981; font-weight: 500;">Activate</a>
+            <?php endif; ?>
+            <a href="delete_user.php?id=<?php echo $user['id']; ?>" style="color: #ef4444; font-weight: 500;" onclick="return confirm('Are you sure you want to delete this user?');">Delete</a>
+        </div>
       </div>
       <?php endforeach; ?>
     </section>

@@ -52,6 +52,17 @@ $applications = $stmt->fetchAll();
       <p class="page-subtitle">Review and manage pending instructor applications.</p>
     </header>
 
+    <?php if (isset($_GET['success'])): ?>
+        <div style="padding: 10px; background-color: #d1fae5; color: #065f46; border-radius: 4px; margin-bottom: 20px;">
+            <?php echo htmlspecialchars($_GET['success']); ?>
+        </div>
+    <?php endif; ?>
+    <?php if (isset($_GET['error'])): ?>
+        <div style="padding: 10px; background-color: #fee2e2; color: #991b1b; border-radius: 4px; margin-bottom: 20px;">
+            <?php echo htmlspecialchars($_GET['error']); ?>
+        </div>
+    <?php endif; ?>
+
     <section class="table-box">
       <div class="table-header">
         <div>Applicant</div>
@@ -67,7 +78,14 @@ $applications = $stmt->fetchAll();
         <div class="link"><?php echo htmlspecialchars($app['linkedin_url'] ?? 'N/A'); ?></div>
         <div><?php echo date('Y-m-d', strtotime($app['created_at'])); ?></div>
         <div><span class="pill <?php echo $app['status'] == 'pending' ? 'pending' : ($app['status'] == 'approved' ? 'active' : 'inactive'); ?>"><?php echo ucfirst($app['status']); ?></span></div>
-        <div class="actions"><a href="#">View</a></div>
+        <div class="actions" style="display: flex; gap: 10px;">
+            <?php if ($app['status'] == 'pending'): ?>
+                <a href="process_application.php?id=<?php echo $app['id']; ?>&action=approve" style="color: #10b981; font-weight: 500;" onclick="return confirm('Approve this application and promote user to Teacher?');">Approve</a>
+                <a href="process_application.php?id=<?php echo $app['id']; ?>&action=reject" style="color: #ef4444; font-weight: 500;" onclick="return confirm('Reject this application?');">Reject</a>
+            <?php else: ?>
+                <span style="color: #64748b; font-size: 0.9rem;">Processed</span>
+            <?php endif; ?>
+        </div>
       </div>
       <?php endforeach; ?>
 
